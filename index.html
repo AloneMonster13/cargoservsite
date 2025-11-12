@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cargoserv — Launching Soon</title>
+  <style>
+    :root{
+      --blue:#007bc0;
+      --cyan:#00d1ff;
+      --magenta:#ff4fb0;
+      --lime:#9eff6e;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;color:white;overflow:hidden}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background:url('111111.jpg') no-repeat center center/cover;
+    }
+    .overlay{
+      position:absolute;inset:0;background:rgba(0,0,0,0.55);z-index:0;
+    }
+    .card{
+      position:relative;z-index:1;
+      width:980px;max-width:90%;background:rgba(0,0,0,0.6);
+      border-radius:18px;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      box-shadow:0 20px 50px rgba(0,0,0,0.6);backdrop-filter: blur(8px);
+    }
+    .logo{width:180px;height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6));margin-bottom:16px;}
+    h1{font-size:32px;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center;margin-bottom:30px;}
+    #count{font-size:120px;font-weight:900;line-height:1;color:transparent;background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--lime));-webkit-background-clip:text;background-clip:text;text-shadow:0 8px 30px rgba(0,0,0,0.45);}
+    #count.fade{animation:pop 420ms ease forwards}
+    @keyframes pop{0%{transform:scale(0.92);opacity:0}50%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+    .btn{
+      margin-top:25px;background:linear-gradient(180deg,var(--magenta),#c01b83);color:#fff;padding:16px 32px;border-radius:12px;border:none;font-weight:700;cursor:pointer;box-shadow:0 12px 40px rgba(255,79,176,0.3);transition:transform .12s ease, box-shadow .12s ease;font-size:18px;
+    }
+    .btn:hover{transform:scale(1.05)}
+    .rocket{
+      width:220px;height:auto;transform-origin:bottom center;transition:transform 1.6s cubic-bezier(.2,.9,.3,1);margin-top:40px;
+    }
+    .launching .rocket{transform:translateY(-36vh) rotate(-6deg) scale(1.06)}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <main class="card" id="card">
+    <img src="logo1.png" alt="Cargoserv logo" class="logo" />
+    <h1>Cargoserv — Website Launch</h1>
+    <div id="count" aria-label="Countdown">10</div>
+    <button id="launch" class="btn" aria-haspopup="true">Launch Website</button>
+    <svg class="rocket" id="rocket" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1">
+          <stop offset="0" stop-color="#00d1ff" />
+          <stop offset="0.6" stop-color="#ff4fb0" />
+          <stop offset="1" stop-color="#9eff6e" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#g)" d="M256 0c-8 0-16 7-20 12-38 57-112 124-168 168-5 4-12 12-12 20 0 56 111 160 168 168 8 1 16-7 20-12 38-57 112-124 168-168 5-4 12-12 12-20 0-56-111-160-168-168-4-1-8-1-8-8z"/>
+    </svg>
+  </main>
+
+  <script>
+    const launchBtn = document.getElementById('launch');
+    const countEl = document.getElementById('count');
+    const card = document.getElementById('card');
+
+    function speakNumber(n){
+      return new Promise((resolve) => {
+        if(!('speechSynthesis' in window)) return resolve();
+        const u = new SpeechSynthesisUtterance(String(n));
+        u.rate = 0.98; u.pitch = 1.0; u.volume = 1.0;
+        u.onend = () => resolve();
+        u.onerror = () => resolve();
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      });
+    }
+
+    async function startCountdown(){
+      launchBtn.disabled = true;
+      let n = 10;
+      const pop = () => { countEl.classList.remove('fade'); void countEl.offsetWidth; countEl.classList.add('fade'); }
+      for(; n >= 1; n--) {
+        pop();
+        countEl.textContent = n;
+        if('speechSynthesis' in window){
+          try { await speakNumber(n); } catch(e){ await new Promise(r=>setTimeout(r,900)); }
+        } else {
+          await new Promise(r=>setTimeout(r,900));
+        }
+      }
+      countEl.textContent = '0';
+      card.classList.add('launching');
+      await new Promise(r => setTimeout(r, 1200));
+      const target = 'https://www.cargoserv.lk/';
+      window.location.href = target;
+    }
+
+    launchBtn.addEventListener('click', startCountdown);
+  </script>
+</body>
+</html>
